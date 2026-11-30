@@ -1,1 +1,51 @@
 
+name: Kutuphanem APK Olustur
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java kurulumu
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle kurulumu
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Android SDK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;34.0.0"
+
+      - name: Kaynak kodlarini ac
+        run: |
+          unzip -o Kisisel_Kutuphanem_Android_Kaynak_v3.zip
+
+      - name: APK olustur
+        working-directory: Kutuphanem_Android
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: APK dosyasini hazirla
+        run: |
+          cp Kutuphanem_Android/app/build/outputs/apk/debug/app-debug.apk Kutuphanem.apk
+
+      - name: APK indirilebilir yap
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kutuphanem
+          path: Kutuphanem.apk
+          if-no-files-found: error
+
+
